@@ -1,0 +1,27 @@
+{
+ "layers": [
+  "history.csv",
+  "wikidata_coordinates.csv",
+  "osm_coordinates.csv",
+  "os_open_names_coordinates.csv",
+  "rail_coordinates.csv",
+  "wikidata_additions.csv",
+  "national_rail.csv"
+ ],
+ "columns": [
+  "name",
+  "link",
+  "company",
+  "year_closed",
+  "reopened_year",
+  "nr_reopened",
+  "lat",
+  "lon",
+  "code",
+  "kind",
+  "crsCode",
+  "status_1975"
+ ],
+ "rows": 9052,
+ "sha256": "91297fd5821ca5d4e768e79650584426f6cfe3602083ef21e37efc739809f2e1"
+}

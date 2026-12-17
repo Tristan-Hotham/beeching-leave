@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Did Beeching's cuts make places vote Leave?</title>
+<meta name="description" content="Railway closures of 1955 to 1975 and the 2016 referendum: every closed station in Great Britain mapped against the Leave vote, and a careful test of the left-behind thesis.">
+<meta property="og:title" content="Did Beeching's cuts make places vote Leave?">
+<meta property="og:description" content="Places that lost their railway voted Leave more often. Compared with similar places, they voted no differently. Explore closures and regional vote patterns.">
+<meta property="og:image" content="https://maps.tristanhotham.com/beeching-leave/header.png">
+<meta property="og:url" content="https://maps.tristanhotham.com/beeching-leave/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+:root{
+  --bg:#FBF8F2; --fg:#22201C; --muted:#6B655C; --rule:#E4DDD0; --card:#FFFFFF; --border:#D6CCBA;
+  --hot:#A5462B; --cool:#2F6690;
+  --display:"Fraunces",Georgia,"Times New Roman",serif;
+  --body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#191714; --fg:#EEE8DD; --muted:#ABA295; --rule:#38332C; --card:#221F1B; --border:#4A443A; --hot:#E08A6C; --cool:#8DB5DA; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#191714; --fg:#EEE8DD; --muted:#ABA295; --rule:#38332C; --card:#221F1B; --border:#4A443A; --hot:#E08A6C; --cool:#8DB5DA; color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 18px/1.62 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-x:hidden}
+.wrap{max-width:720px;margin:0 auto;padding-block:28px 64px}
+a{color:inherit;text-decoration-color:var(--hot);text-underline-offset:3px}
+h2{font:800 32px/1.06 var(--display);letter-spacing:-.01em;margin:52px 0 10px;text-wrap:balance}
+h2 .n{font:500 13px/1 var(--mono);color:var(--hot);display:block;letter-spacing:.1em;margin-bottom:10px}
+p{margin:0 0 16px}
+.byline{font:400 13px/1.4 var(--mono);color:var(--muted);margin-top:8px}
+.src{font:400 12px/1.45 var(--mono);color:var(--muted);margin-top:8px}
+ul.plain{padding-left:20px} ul.plain li{margin:4px 0}
+details{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:10px 0;margin:18px 0;font-size:16px}
+summary{font:500 13px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;color:var(--muted)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0 0}
+.cta a{font:500 13px/1 var(--mono);text-decoration:none;border:1px solid var(--fg);padding:11px 14px;border-radius:3px}
+.cta a.p{background:var(--hot);border-color:var(--hot);color:#fff}
+footer{border-top:4px double var(--fg);margin-top:56px;padding-top:16px;font:400 13px/1.55 var(--mono);color:var(--muted)}
+footer p{margin:0 0 10px}
+.theme{font:500 12px/1 var(--mono);background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:3px;padding:4px 8px;cursor:pointer;min-height:28px}
+.figure{margin:22px 0}
+.figure img{width:100%;display:block;border:1px solid var(--border);background:#fff}
+.figure figcaption{font:400 13px/1.45 var(--mono);color:var(--muted);margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:22px 0}
+.stat b{display:block;font:900 38px/1 var(--display);color:var(--hot)}
+.stat span{font:400 13px/1.35 var(--mono);color:var(--muted)}
+table.t{width:100%;border-collapse:collapse;font:400 13.5px/1.4 var(--mono);margin:12px 0 4px}
+table.t th{text-align:left;font-weight:500;border-bottom:2px solid var(--fg);padding:5px 6px 5px 0}
+table.t td{border-bottom:1px solid var(--rule);padding:5px 6px 5px 0;vertical-align:top}
+table.t td.r,table.t th.r{text-align:right}
+.tscroll{overflow-x:auto}
+.topbar{height:42px;display:flex;align-items:center;gap:14px;margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:0 14px;border-bottom:1px solid var(--rule);background:var(--bg);overflow:hidden;white-space:nowrap}
+.tb-name{font:800 17px/1 var(--display);color:var(--hot);text-decoration:none}
+.tb-k{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tb-links{margin-left:auto;display:flex;gap:16px;align-items:center;font:500 12px/1 var(--mono)}
+.tb-links a{text-decoration:none}.tb-links a:hover{text-decoration:underline}
+.mapband{width:100vw;margin-left:calc(50% - 50vw)}
+.pane{position:relative;height:calc(100vh - 43px);height:calc(100svh - 43px);min-height:480px;background:#eef0f2;overflow:hidden}
+#map{position:absolute;inset:0}
+.card{position:absolute;left:12px;top:12px;z-index:5;max-width:min(340px,calc(100% - 24px));background:rgba(255,255,255,.96);color:#22201C;border:1px solid #D6CCBA;border-radius:6px;padding:12px 14px;box-shadow:0 3px 14px rgba(0,0,0,.14)}
+.card h1{font:900 clamp(22px,2.2vw,29px)/1.02 var(--display);letter-spacing:-.015em;margin:2px 0 0}
+.card h1 em{font-style:normal;color:#A5462B}
+.card .dek{font-size:14px;line-height:1.4;margin:7px 0 0}
+.card .byline{font-size:11px;color:#6B655C}
+.card .kick{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#6B655C}
+.ct-fold{position:absolute;right:6px;top:5px;width:28px;height:28px;border:0;background:none;color:#A5462B;font:600 18px/1 var(--mono);cursor:pointer;padding:0}
+.ct-toggle{display:none;font:700 15px/1 var(--display);color:#A5462B;background:none;border:0;padding:2px 0;cursor:pointer;min-height:30px}
+.card.folded .ct-body,.card.folded .ct-fold{display:none}.card.folded .ct-toggle{display:block}.card.folded{padding:4px 11px}
+.ov-top{position:absolute;right:54px;top:10px;z-index:6;display:flex;flex-direction:column;gap:6px;align-items:flex-end;max-width:calc(100% - 430px)}
+.srch{position:relative;width:min(320px,100%)}
+.srch input{width:100%;font:400 15px/1 var(--mono);background:rgba(255,255,255,.97);color:#22201C;border:1px solid #B9AE9B;border-radius:4px;padding:9px 10px;min-height:40px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.srch input:focus-visible,.chip:focus-visible,.lp label:focus-within{outline:2px solid #A5462B;outline-offset:2px}
+.sug{position:absolute;left:0;right:0;top:100%;margin:2px 0 0;padding:0;list-style:none;background:#fff;color:#22201C;border:1px solid #B9AE9B;max-height:300px;overflow:auto;display:none;box-shadow:0 3px 10px rgba(0,0,0,.15);z-index:12;font:400 14px/1.3 var(--mono)}
+.sug li{padding:8px 10px;cursor:pointer;border-bottom:1px solid #EEE7DA}
+.sug li span{color:#6B655C;font-size:12px}
+.sug li[aria-selected="true"],.sug li:hover{background:#F4EDE0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{font:500 12px/1 var(--mono);background:rgba(255,255,255,.96);color:#22201C;border:1px solid #B9AE9B;border-radius:999px;padding:8px 11px;cursor:pointer;min-height:34px;white-space:nowrap}
+.chip.on{background:#22201C;color:#fff;border-color:#22201C}
+.lp{position:absolute;right:54px;top:100px;z-index:9;background:rgba(255,255,255,.98);color:#22201C;border:1px solid #B9AE9B;border-radius:6px;padding:10px 12px 8px;font:400 13px/1.3 var(--mono);box-shadow:0 3px 12px rgba(0,0,0,.18);display:none;min-width:250px;max-height:calc(100% - 190px);overflow:auto}
+.lp.open{display:block}
+.lp h4{margin:0 0 6px;font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#6B655C}
+.lp h5{margin:9px 0 1px;padding-top:7px;border-top:1px solid #EEE7DA;font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#A5462B}
+.lp label{display:flex;gap:8px;align-items:center;padding:4px 0;cursor:pointer;min-height:30px}
+.lp input{accent-color:#A5462B;width:16px;height:16px;flex:none}
+.sw{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.legend{position:absolute;left:12px;bottom:28px;z-index:5;background:rgba(255,255,255,.95);color:#22201C;border:1px solid #D6CCBA;border-radius:6px;padding:8px 10px;font:400 12px/1.3 var(--mono);box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:280px}
+.legend .bar{height:10px;border-radius:2px;margin:5px 0 2px}
+.legend .ticks{display:flex;justify-content:space-between;color:#6B655C;font-size:11px}
+.legend .note{color:#6B655C;font-size:11px;margin-top:4px}
+.maplibregl-popup-content{background:#fff;color:#22201C;font:400 13px/1.45 var(--mono);border:1px solid #B9AE9B;border-radius:6px;padding:10px 12px;box-shadow:0 3px 12px rgba(0,0,0,.18);max-width:320px;max-height:60vh;overflow:auto}
+.maplibregl-popup-content b.t{display:block;font:800 18px/1.15 var(--display);color:#A5462B;margin-bottom:3px;padding-right:14px}
+.maplibregl-popup-content table{border-collapse:collapse;margin:5px 0}
+.maplibregl-popup-content td{padding:1px 8px 1px 0;vertical-align:top}
+.maplibregl-popup-content td:first-child{color:#6B655C}
+.maplibregl-popup-content .nt{color:#6B655C;font-size:11.5px;margin:5px 0 0}
+.maplibregl-popup-content a{color:#A5462B}
+.maplibregl-ctrl-attrib{font:400 11px/1.3 var(--mono)!important}
+@media (max-width:1000px){.ov-top{left:12px;right:54px;max-width:none;align-items:flex-start}.chips{justify-content:flex-start}.lp{left:12px;right:auto}.card{top:104px}}
+@media (max-width:600px){
+  .tb-k,.tb-links a.x{display:none}.tb-name{font-size:15px}.tb-links{gap:10px}
+  .ov-top{left:8px;top:8px;right:52px}
+  .lp{top:100px;left:8px;right:8px;min-width:0;max-height:calc(100% - 230px)}
+  .card{left:8px;top:100px;max-width:calc(100% - 16px);padding:10px 12px}.card h1{font-size:22px}
+  .ct-toggle{display:block}.ct-fold{display:none}
+  .legend{left:8px;bottom:26px;max-width:220px}
+  h2{font-size:27px}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="tb-name" href="#top">Beeching and Leave</a>
+  <span class="tb-k">Data study</span>
+  <span class="tb-links"><a href="#findings">Findings</a><a class="x" href="#method">Method</a><a href="https://doi.org/10.5281/zenodo.25341909">Paper</a><button class="theme" id="theme" type="button" aria-label="Switch colour theme">Theme</button></span>
+</div>
+<div class="mapband" id="top">
+  <div class="pane" data-fullscreen-map>
+    <div id="map" role="region" aria-label="Map of constituencies, closed stations and towns"></div>
+    <div class="card" id="card">
+      <button class="ct-fold" id="ctfold" type="button" aria-label="Fold the title card">&minus;</button>
+      <button class="ct-toggle" id="cttoggle" type="button">Beeching and Leave +</button>
+      <div class="ct-body">
+        <div class="kick">Railways and the referendum</div>
+        <h1>Did Beeching's cuts make places <em>vote Leave?</em></h1>
+        <p class="dek">See where stations closed between 1955 and 1975. The vote layer shows the mean Leave share across each region’s seats. Tap a station, town or seat for local rail history.</p>
+        <div class="byline">{{BYLINE}}</div>
+      </div>
+    </div>
+    <div class="ov-top">
+      <div class="srch"><input id="q" type="search" placeholder="Find a constituency, town or station" autocomplete="off" aria-label="Search" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul></div>
+      <div class="chips"><button class="chip on" data-mode="leave" type="button">Regional vote</button><button class="chip" data-mode="x" type="button">Stations closed</button><button class="chip" id="lpbtn" type="button" aria-expanded="false">Layers</button></div>
+    </div>
+    <div class="lp" id="lp">
+      <h4>Map layers</h4>
+      <h5>Constituencies (2010 boundaries)</h5>
+      <label><input type="radio" name="fill" value="leave" checked> Regional mean Leave share, 2016</label>
+      <label><input type="radio" name="fill" value="x"> Share of 1955 stations closed by 1975</label>
+      <label><input type="radio" name="fill" value="none"> No shading</label>
+      <h5>Stations</h5>
+      <label><input type="checkbox" data-l="b" checked><span class="sw" style="background:#A5462B"></span> Closed 1955 to 1975</label>
+      <label><input type="checkbox" data-l="r" checked><span class="sw" style="background:#2F6690"></span> Closed then, reopened since</label>
+      <label><input type="checkbox" data-l="e"><span class="sw" style="background:#9A9286"></span> Closed before 1955</label>
+      <label><input type="checkbox" data-l="o"><span class="sw" style="background:#22201C"></span> National Rail today</label>
+      <h5>Towns (England and Wales populations)</h5>
+      <label><input type="checkbox" data-l="tl" checked><span class="sw" style="background:#fff;box-shadow:0 0 0 2px #A5462B"></span> Lost every station 1955 to 1975</label>
+      <label><input type="checkbox" data-l="tk"><span class="sw" style="background:#fff;box-shadow:0 0 0 2px #22201C"></span> Kept a station</label>
+      <h5>Base map</h5>
+      <label><input type="checkbox" data-l="labels" checked> Place names and roads</label>
+      <label><input type="checkbox" data-l="outline" checked> Constituency outlines</label>
+    </div>
+    <div class="legend" id="legend"></div>
+    <noscript><div class="nojs">The map needs JavaScript.</div></noscript>
+  </div>
+</div>
+
+<div class="wrap">
+<section id="findings">
+<h2><span class="n">01</span>The short answer: no</h2>
+<p>Between 1955 and 1975 Britain lost thousands of railway stations, most of them in the years after the Beeching report of 1963. It is often said that the places hit hardest are the places that voted to leave the European Union in 2016: small towns and the countryside, the places that felt left behind. Put the two maps side by side and they do look alike.</p>
+<p>I put every station that was open in 1955 into its 2010 constituency and asked how much of its railway each seat lost. Then I compared that with the Leave vote, first simply, then comparing like with like.</p>
+<div class="stats">
+  <div class="stat"><b>{{desc.closed_5575_total|int}}</b><span>stations closed 1955 to 1975, of {{desc.st1955_total|int}} open in 1955</span></div>
+  <div class="stat"><b>+{{ladder.M1.b|f1}}</b><span>points of Leave per 10 points of closures, before any comparison</span></div>
+  <div class="stat"><b>{{main.b|f1}}</b><span>points per 10, comparing like with like (95% range {{main.lo|f1}} to {{main.hi|f1}})</span></div>
+</div>
+<p>On the face of it, the more of its railway a seat lost, the more it voted Leave: {{ladder.M1.b|f2}} points more for every 10 points of its stations closed, and {{match.naive|f1}} points more in the third of seats that lost most against the third that lost least. But the cuts fell on rural, older and whiter places, and those places leaned Leave anyway. Compare seats in the same region with the same density of people, the same distance from a city, the same size of railway in 1955 and the same mix of ages, qualifications, jobs and backgrounds, and the gap disappears: {{main.b|f2}} points per 10 points of closures, with a 95% range of {{main.lo|f2}} to {{main.hi|f2}}.</p>
+<figure class="figure"><img src="img/raw_adjusted.png" alt="Two scatter charts: on the left Leave vote rises with the share of stations closed; on the right, after adjustment, the line is flat" loading="lazy"><figcaption>Left: Leave against closures, as they come. Right: the same after comparing like with like.</figcaption></figure>
+
+<h2><span class="n">02</span>Where the cuts fell</h2>
+<p>Regions differ hugely. London, where few closures are recorded, voted strongly Remain. The East Midlands lost {{regions.0.x|f0}}% of its 1955 stations on average and voted {{regions.0.leave|f0}}% Leave. Scotland lost {{regions.4.x|f0}}% and voted only {{regions.4.leave|f0}}% Leave. Most of the simple link between closures and Leave is this regional pattern: within the same region, {{headline.share_explained_region_pc|f0}}% of it goes.</p>
+<figure class="figure"><img src="img/regions.png" alt="Scatter of regions: London low on closures and Leave, Scotland high on closures and low on Leave, English Midlands high on both" loading="lazy"><figcaption>Regions: average share of stations closed and average Leave vote.</figcaption></figure>
+
+<h2><span class="n">03</span>Every way I checked</h2>
+<p>I wrote down the tests before running them. Closures before 1950, which had nothing to do with Beeching, show no link. Closures that were later reversed show none. Neither do the seats with counted ward results, the seats outside the areas where the station lists are incomplete, England alone, or the other planned variations ({{robust_summary.n_checks|int}} in all). Nor does the vote for UKIP in 2015, the Brexit Party in 2019 or Reform UK in 2024, once like is compared with like. One check, counting only the peak closure years of 1963 to 1970, gives a small link in the other direction.</p>
+<figure class="figure"><img src="img/forest.png" alt="Chart of many estimates with ranges, all clustered around zero apart from the first, unadjusted one" loading="lazy"><figcaption>Every estimate, on the same scale: change in vote per standard deviation of closures, with 95% ranges.</figcaption></figure>
+<p>Towns tell the same story. {{towns.counts.lost|int}} towns in England and Wales lost every station and still have none; {{towns.counts.kept|int}} kept one. Their seats' Leave votes differ by {{towns.lost_leave.b|f2}} points once size, region and the make-up of the seat are taken into account (95% range {{towns.lost_leave.lo|f2}} to {{towns.lost_leave.hi|f2}}).</p>
+
+<h2><span class="n">04</span>What it does and does not mean</h2>
+<p>Losing the railway did not, on this evidence, leave its own mark on the 2016 vote. That does not mean the cuts did not matter. Economists have found that places that lost rail access lost people, jobs and young skilled workers over the following decades, and those changes would show up in exactly the things I compared on: age, qualifications and work. If the cuts made places older and less qualified, part of their Leave vote may trace back to the cuts through who lives there now. What this study rules out is a separate trace of the cuts on how places voted, over and above the kind of place they became.</p>
+<p>This is a comparison of places, not an experiment. Most constituency vote shares are estimates, the station lists are incomplete for London and five other areas, and a constituency is a coarse unit for a loss felt by a town or a village.</p>
+</section>
+
+<section id="method">
+<h2><span class="n">05</span>How I did this</h2>
+<p><strong>Reading the vote layer.</strong> Each 2010 constituency has equal weight within its region. The map shows regional means rounded to one decimal place. The study used the selected vote share in Evan Odell’s parlitools. It combines reported results with Chris Hanretty’s estimates. The public files omit the individual vote shares. <a href="data/regional_summary.csv">Download the regional averages</a> or see the <a href="https://github.com/Tristan-Hotham/beeching-leave/blob/main/REFERENDUM.md">sources and reproduction guide</a>.</p>
+<p>Stations come from my earlier study of the Beeching cuts, which placed {{build.n_closed_placed|int}} closed stations from Wikipedia's lists and the {{build.n_open_rows|int}} National Rail stations of today, with their status in 1975. I placed each in a 2010 Westminster constituency. A seat's closure share is the stations that closed from 1955 to 1975 divided by those open in 1955. I used the parlitools series combining reported results and Chris Hanretty’s estimates. The comparisons are regressions with region, a flexible control for population density, distance to a city of 100,000 people, the density of the 1955 railway and eleven measures from the 2011 census, with uncertainty allowing for seats in the same council. The plan, the placebo tests and the equivalence test were fixed before the results were seen.</p>
+<details><summary>All the numbers</summary>
+<div class="tscroll"><table class="t">
+<tr><th>Model</th><th class="r">Per 10 points</th><th class="r">95% range</th><th class="r">Seats</th></tr>
+<tr><td>No comparison</td><td class="r">{{ladder.M1.b|f2}}</td><td class="r">{{ladder.M1.lo|f2}} to {{ladder.M1.hi|f2}}</td><td class="r">{{ladder.M1.n|int}}</td></tr>
+<tr><td>Same region</td><td class="r">{{ladder.M2.b|f2}}</td><td class="r">{{ladder.M2.lo|f2}} to {{ladder.M2.hi|f2}}</td><td class="r">{{ladder.M2.n|int}}</td></tr>
+<tr><td>+ density, city, railway size</td><td class="r">{{ladder.M3.b|f2}}</td><td class="r">{{ladder.M3.lo|f2}} to {{ladder.M3.hi|f2}}</td><td class="r">{{ladder.M3.n|int}}</td></tr>
+<tr><td>+ census (main)</td><td class="r">{{main.b|f2}}</td><td class="r">{{main.lo|f2}} to {{main.hi|f2}}</td><td class="r">{{main.n|int}}</td></tr>
+<tr><td>Placebo: closures before 1950</td><td class="r">{{placebo.pre1950.b|f2}}</td><td class="r">{{placebo.pre1950.lo|f2}} to {{placebo.pre1950.hi|f2}}</td><td class="r">{{placebo.pre1950.n|int}}</td></tr>
+<tr><td>Placebo: closures later reopened</td><td class="r">{{placebo.reopened.b|f2}}</td><td class="r">{{placebo.reopened.lo|f2}} to {{placebo.reopened.hi|f2}}</td><td class="r">{{placebo.reopened.n|int}}</td></tr>
+<tr><td>UKIP 2015</td><td class="r">{{outcomes.ukip15.b|f2}}</td><td class="r">{{outcomes.ukip15.lo|f2}} to {{outcomes.ukip15.hi|f2}}</td><td class="r">{{outcomes.ukip15.n|int}}</td></tr>
+<tr><td>Brexit Party 2019</td><td class="r">{{outcomes.brexit_19.b|f2}}</td><td class="r">{{outcomes.brexit_19.lo|f2}} to {{outcomes.brexit_19.hi|f2}}</td><td class="r">{{outcomes.brexit_19.n|int}}</td></tr>
+<tr><td>Reform UK 2024</td><td class="r">{{outcomes.reform24.b|f2}}</td><td class="r">{{outcomes.reform24.lo|f2}} to {{outcomes.reform24.hi|f2}}</td><td class="r">{{outcomes.reform24.n|int}}</td></tr>
+</table></div>
+<p class="src">Points of vote share per 10 percentage points of a seat's 1955 stations closed. Full tables in the paper.</p>
+</details>
+<div class="cta"><a class="p" href="https://doi.org/10.5281/zenodo.25341909">Read the paper</a><a href="https://blog.tristanhotham.com/2026/10/31/beeching-leave/">Blog post</a><a href="{{REPO}}">Data and code</a></div>
+</section>
+
+<footer>
+<p><b>Sources.</b> Closed stations: Wikipedia, "List of closed railway stations in Great Britain" (CC BY-SA 4.0), placed with Wikidata (CC0) and OpenStreetMap (ODbL), via the study <a href="https://maps.tristanhotham.com/beeching-cuts/">Did Beeching kill your town?</a>. National Rail stations: uk-railway-stations by David Wheatley (ODbL). Leave estimates: Chris Hanretty (2017), via the parlitools R package. 2011 census by constituency: ONS and NRS via parlitools (Open Government Licence). 2019 results: British Election Study. 2015 and 2024 results: elections-since-1832 dataset. Boundaries: ONS and OS (Open Government Licence, contains OS data © Crown copyright). Base map: OpenFreeMap, © OpenStreetMap contributors.</p>
+<p>{{AI}}</p>
+<p>{{BYLINE}} · <a href="{{REPO}}">GitHub</a> · Text and figures CC BY 4.0; code MIT.</p>
+</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="js/page.js?v=regional1"></script>
+{{FULLSCREEN}}
+<script src="https://maps.tristanhotham.com/assets/site-nav.js" defer></script>
+</body>
+</html>
